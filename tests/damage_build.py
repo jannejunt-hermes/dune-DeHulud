@@ -10,23 +10,23 @@ LAYOUT = {
     "arena_size": 0x800000, "allocation_stride": 0x3000,
     "class": 0x10,                    # UObject.ClassPrivate
     "super": 0x40,                    # UStruct.SuperStruct
-    "attributes": 0x1410,             # ADuneCharacter.m_DuneCharacterAttributeSet
+    "attributes": 0x1448,             # ADuneCharacter.m_DuneCharacterAttributeSet
     "health_pointer": 0x98 + 0x18,    # CurrentHealth + CurrentValuePtr
     "maximum": 0xC0 + 0xC,            # MaxHealth + CurrentValue
     "shield": 0x320 + 0xC,            # CurrentPower + CurrentValue
     "pawn": 0x388,                    # AController.Pawn
     "acknowledged_pawn": 0x3F0,       # APlayerController.AcknowledgedPawn
-    "inventory": 0x1048,              # ADunePlayerController.m_InventoryCoordinator
+    "inventory": 0x10F0,              # ADunePlayerController.m_InventoryCoordinator
     "inventory_owner": 0x268,         # UInventoryCoordinator.m_OwnerCharacter
-    "aim": 0x1E68,                    # ADunePlayerCharacter.m_CachedAimTarget
-    "soft_lock": 0x1D90,              # ADunePlayerCharacter.m_SoftLockTarget
-    "gworld": 0xC2521F8,              # GWorld
+    "aim": 0x1EA8,                    # ADunePlayerCharacter.m_CachedAimTarget
+    "soft_lock": 0x1DD0,              # ADunePlayerCharacter.m_SoftLockTarget
+    "gworld": 0xC43F668,              # GWorld
     "world_gi": 0x3C8,                # UWorld.OwningGameInstance
-    "attribute_class_slot": 0xBEC4CE0, # UDuneCharacterAttributeSet
-    "controller_class_slot": 0xBEF4440, # ADunePlayerController
-    "inventory_class_slot": 0xBF4BDE8, # UInventoryCoordinator
-    "chunks_slot": 0xC0B6AB0,         # GUObjectArray.ObjObjects.Objects
-    "count_slot": 0xC0B6AC4,          # GUObjectArray.ObjObjects.NumElements
+    "attribute_class_slot": 0xC0AEE28, # UDuneCharacterAttributeSet
+    "controller_class_slot": 0xC0DF218, # ADunePlayerController
+    "inventory_class_slot": 0xC138A98, # UInventoryCoordinator
+    "chunks_slot": 0xC2A3FB0,         # GUObjectArray.ObjObjects.Objects
+    "count_slot": 0xC2A3FC4,          # GUObjectArray.ObjObjects.NumElements
     "shift": 16,                     # FChunkedFixedUObjectArray
     "item_stride": 24,               # FUObjectItem
     "item_object": 0,                # FUObjectItem.Object
@@ -39,7 +39,7 @@ LAYOUT = {
 
 class BoundDamageModel(DamageModel):
     """Share the threat arena's actual controller, character and native classes."""
-    def __init__(self, image_base, objects, external_put, external_read, remap_image, build="26592269"):
+    def __init__(self, image_base, objects, external_put, external_read, remap_image, build="26983797"):
         self.build = build
         self.layout = dict(LAYOUT)
         self.memory = mmap.mmap(-1, self.layout["arena_size"])

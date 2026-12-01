@@ -16,7 +16,7 @@ and then obeys stdin lines:
 Each other command is answered with "ok". Only this process's own memory is ever written.
 
 The constants below are typed independently of the application tables for the current game version.
-The default and only accepted --build is 26592269; --timestamp and --image-size can synthesize unknown identities.
+The default and only accepted --build is 26983797; --timestamp and --image-size can synthesize unknown identities.
 --damage binds the damage route to that layout; --synthetic-damage selects the standalone test model instead.
 """
 import ctypes
@@ -27,22 +27,22 @@ import struct
 import sys
 
 IMAGES = {   # build: (PE SizeOfImage, PE TimeDateStamp, GWorld slot RVA, class slot RVAs)
-    "26592269": (217272320, 1794396660, 0xC2521F8,
-                 {"world": 0xC251BD0,
-                  "gi": 0xC220850,
-                  "lp": 0xC2303D0,
-                  "pc": 0xC23DD60,
-                  "char": 0xBEE87E0,
-                  "pchar": 0xBEF1DE0,
-                  "veh": 0xBF667B8,
-                  "comp": 0xBF5B748}),
+    "26983797": (219500544, 1795811013, 0xC43F668,
+                 {"world": 0xC43F048,
+                  "gi": 0xC40DDA0,
+                  "lp": 0xC41D8D0,
+                  "pc": 0xC42B290,
+                  "char": 0xC0D3668,
+                  "pchar": 0xC0DCB88,
+                  "veh": 0xC1542D8,
+                  "comp": 0xC148178}),
 }
-BUILD = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "26592269"
+BUILD = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "26983797"
 SIZE_OF_IMAGE, TIMESTAMP, GWORLD, SLOTS = IMAGES[BUILD]
 CLASS, SUPER = 0x10, 0x40          # UObject.ClassPrivate, UStruct.SuperStruct
 WORLD_GI, GI_LP, LP_PC = 0x3C8, 0x38, 0x30          # OwningGameInstance, LocalPlayers (TArray), PlayerController
 PC_PAWN, PC_ACK = 0x388, 0x3F0                      # Pawn, AcknowledgedPawn
-CHAR_COMP, VEH_COMP = 0xE88, 0xE08                  # m_SandwormThreatSourceComponent (character, vehicle)
+CHAR_COMP, VEH_COMP = 0xEA8, 0xE30                  # m_SandwormThreatSourceComponent (character, vehicle)
 BLOB, THRESHOLD = 0x334, 0x348                      # m_CurrentThreatBlobValue, m_CurrentSandwormAttackThreshold
 MEMBERS = {"class": CLASS, "super": SUPER, "world_gi": WORLD_GI, "local_players": GI_LP,
            "local_players_num": GI_LP + 8, "controller": LP_PC, "pawn": PC_PAWN, "ack": PC_ACK,

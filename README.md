@@ -97,7 +97,7 @@ DeHulud supports the current game version only; after a game update you need a n
 
 | game build | PE timestamp | SizeOfImage |
 |---|---|---|
-| 26592269 | 1794396660 (2026-11-11 11:31 UTC) | 217272320 |
+| 26983797 | 1795811013 (2026-11-27 20:23 UTC) | 219500544 |
 
 **After a game update** DeHulud shows `-` and `Unsupported game version`, never a guess, until a new
 DeHulud release replaces the supported build.

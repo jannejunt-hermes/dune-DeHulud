@@ -11,7 +11,7 @@ use common::*;
 use dehulud::help::{launch_option, shell_quote};
 use dehulud::json::Value;
 
-const TS: &str = "1794396660";
+const TS: &str = "1795811013";
 
 /// A fake game started beside the binary (a child of it, not a --launch child), attached.
 fn game(fake_args: &[&str]) -> Run {
@@ -51,7 +51,7 @@ fn current_build_is_recognised_and_read_counts() {
     let mut run = game(&[]);
     let first = run.first_attached();
     assert_eq!(sp(&first), ("on foot".into(), Some(42)));
-    assert_eq!(text(&first, "build"), "26592269");
+    assert_eq!(text(&first, "build"), "26983797");
     assert_eq!(int(&first, "reads"), 1 + 8 + 21); // header + 8 class slots + header start and the walk
     assert!((fraction(&first).unwrap() - 0.425).abs() < 1e-9);
     let next = run.poll();
@@ -73,7 +73,7 @@ fn unknown_build_is_unsupported_never_guessed() {
     assert_eq!(sp(&p).1, None);
     assert!(text(&p, "hint").contains("1700000000"));
     let detail = text(&p, "detail");
-    assert!(detail.contains("1700000000") && detail.contains("26592269") && detail.contains("(2023-11-14 22:13 UTC)"));
+    assert!(detail.contains("1700000000") && detail.contains("26983797") && detail.contains("(2023-11-14 22:13 UTC)"));
     assert_eq!(int(&p, "reads"), 1); // only the PE header was read
     assert!(is_null(&p, "build"));
     let line = text(&p, "line");
@@ -246,7 +246,7 @@ fn missing_pawn_and_component() {
     run.cmd("p pc 0x388 char");
     run.cmd("p pc 0x3f0 char");
     assert_eq!(sp(&run.poll()).1, Some(42));
-    dash(&mut run, &["p char 0xe88 0"]);
+    dash(&mut run, &["p char 0xea8 0"]);
 }
 
 #[test]
@@ -255,14 +255,14 @@ fn every_type_check() {
         return;
     }
     let cases: &[&[&str]] = &[
-        &["p char 0xe88 bogus"],                  // threat component class
+        &["p char 0xea8 bogus"],                  // threat component class
         &["p world 0x10 c_bogus"],                // UWorld
         &["p gi 0x10 c_bogus"],                   // UGameInstance
         &["p lp 0x10 c_bogus"],                   // ULocalPlayer
         &["p pc 0x10 c_lp"],                      // APlayerController
         &["p pc 0x388 lp", "p pc 0x3f0 lp"],      // pawn not a player character
         &["p char 0x10 c_char"],                  // ADuneCharacter but not ADunePlayerCharacter
-        &["p pc 0x388 veh", "p veh 0xe08 bogus"], // vehicle component class
+        &["p pc 0x388 veh", "p veh 0xe30 bogus"], // vehicle component class
     ];
     for cmds in cases {
         let mut run = game(&[]);

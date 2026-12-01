@@ -20,7 +20,7 @@ taken ranges cover own vitals.
 
 The standalone model's offsets are explicitly synthetic and are not assertions
 about a supported build. `fake_game.py --synthetic-damage` selects that model for
-its child-process tests. `--damage` selects `BoundDamageModel` for build 26592269
+its child-process tests. `--damage` selects `BoundDamageModel` for build 26983797
 in `damage_build.py`: actual GWorld/controller/pawn hops are shared with the threat
 arena; attribute-set health follows a payload pointer and maximum/power are
 inline; weak handles are on the own character and resolve through the image's
