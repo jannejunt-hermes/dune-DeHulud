@@ -53,23 +53,23 @@ pub struct Build {
     pub threat_threshold: u64,
 }
 
-/// Builds table. Build 26983797: pe_timestamp 1795811013, size_of_image 219500544 (executable 214423616 bytes).
+/// Builds table. Build 27097626: pe_timestamp 1796236952, size_of_image 219525120 (executable 214447168 bytes).
 /// Current game version only; replace this entry after a game update.
 #[rustfmt::skip]
 pub static BUILDS: &[Build] = &[
     Build {
-        build: "26983797",
-        pe_timestamp: 1795811013,
-        size_of_image: 219500544,
-        gworld: 0xC43F668,                    // GWorld slot RVA (holds the UWorld*)
-        cls_world: 0xC43F048,                 // UWorld class slot RVA (holds the UClass*)
-        cls_game_instance: 0xC40DDA0,         // UGameInstance class slot RVA
-        cls_local_player: 0xC41D8D0,          // ULocalPlayer class slot RVA
-        cls_player_controller: 0xC42B290,     // APlayerController class slot RVA
-        cls_dune_character: 0xC0D3668,        // ADuneCharacter class slot RVA
-        cls_dune_player_character: 0xC0DCB88, // ADunePlayerCharacter class slot RVA
-        cls_dune_vehicle: 0xC1542D8,          // ADuneVehicle class slot RVA
-        cls_threat_component: 0xC148178,      // USandwormThreatSourceComponent class slot RVA
+        build: "27097626",
+        pe_timestamp: 1796236952,
+        size_of_image: 219525120,
+        gworld: 0xC444728,                    // GWorld slot RVA (holds the UWorld*)
+        cls_world: 0xC444108,                 // UWorld class slot RVA (holds the UClass*)
+        cls_game_instance: 0xC412E60,         // UGameInstance class slot RVA
+        cls_local_player: 0xC422990,          // ULocalPlayer class slot RVA
+        cls_player_controller: 0xC430350,     // APlayerController class slot RVA
+        cls_dune_character: 0xC0D86E8,        // ADuneCharacter class slot RVA
+        cls_dune_player_character: 0xC0E1C20, // ADunePlayerCharacter class slot RVA
+        cls_dune_vehicle: 0xC1594B0,          // ADuneVehicle class slot RVA
+        cls_threat_component: 0xC14D358,      // USandwormThreatSourceComponent class slot RVA
         class_private: 0x10,                  // UObject.ClassPrivate
         super_struct: 0x40,                   // UStruct.SuperStruct
         world_game_instance: 0x3C8,           // UWorld.OwningGameInstance
@@ -763,8 +763,8 @@ pub(crate) mod tests {
     use std::io;
     use std::rc::Rc;
 
-    pub const TS: u32 = 1795811013;
-    pub const SIZE: u32 = 219500544;
+    pub const TS: u32 = 1796236952;
+    pub const SIZE: u32 = 219525120;
     const BASE: u64 = 0x1_4000_0000;
     const HEAP: u64 = 0x2_0000_0000;
     const NAMES: [&str; 27] = [
@@ -904,14 +904,14 @@ pub(crate) mod tests {
             // class slot RVAs typed in again here (UWorld, UGameInstance, ULocalPlayer, APlayerController,
             // ADuneCharacter, ADunePlayerCharacter, ADuneVehicle, USandwormThreatSourceComponent)
             for (rva, cls) in [
-                (0xC43F048, "c_world"),
-                (0xC40DDA0, "c_gi"),
-                (0xC41D8D0, "c_lp"),
-                (0xC42B290, "c_pc"),
-                (0xC0D3668, "c_char"),
-                (0xC0DCB88, "c_pchar"),
-                (0xC1542D8, "c_veh"),
-                (0xC148178, "c_comp"),
+                (0xC444108, "c_world"),
+                (0xC412E60, "c_gi"),
+                (0xC422990, "c_lp"),
+                (0xC430350, "c_pc"),
+                (0xC0D86E8, "c_char"),
+                (0xC0E1C20, "c_pchar"),
+                (0xC1594B0, "c_veh"),
+                (0xC14D358, "c_comp"),
             ] {
                 p(&mut m, BASE + rva, obj[cls]);
             }
@@ -960,7 +960,7 @@ pub(crate) mod tests {
             ] {
                 p(&mut m, obj[o] + 0x10, obj[cls]);
             }
-            p(&mut m, BASE + 0xC43F668, obj["world"]);
+            p(&mut m, BASE + 0xC444728, obj["world"]);
             p(&mut m, obj["world"] + 0x3C8, obj["gi"]);
             p(&mut m, obj["gi"] + 0x38, obj["lp_array"]);
             m.put(obj["gi"] + 0x40, &1i32.to_le_bytes());
@@ -1038,9 +1038,9 @@ pub(crate) mod tests {
     #[test]
     fn builds_table_identity() {
         let keys: Vec<(u32, u32)> = BUILDS.iter().map(|b| (b.pe_timestamp, b.size_of_image)).collect();
-        assert_eq!(keys, vec![(1795811013, 219500544)]);
+        assert_eq!(keys, vec![(1796236952, 219525120)]);
         let names: Vec<&str> = BUILDS.iter().map(|b| b.build).collect();
-        assert_eq!(names, vec!["26983797"]);
+        assert_eq!(names, vec!["27097626"]);
     }
 
     #[test]
@@ -1049,7 +1049,7 @@ pub(crate) mod tests {
         let r = m.poll();
         assert_eq!((r.status.as_str(), r.percent), ("on foot", Some(42)));
         assert!((r.fraction.unwrap() - 0.425).abs() < 1e-9);
-        assert_eq!(m.attached_build(), Some("26983797"));
+        assert_eq!(m.attached_build(), Some("27097626"));
         assert_eq!(m.reads, 1 + 8 + 21); // header + 8 class slots + header start and the walk
         assert_eq!(m.poll().percent, Some(42));
         assert_eq!(m.reads, 21);
@@ -1371,17 +1371,17 @@ pub(crate) mod tests {
 
     #[test]
     fn unknown_build_is_unsupported_never_guessed() {
-        let w = World::new(1794396660);
-        w.mem.borrow_mut().put(BASE + 0xD0, &217272320u32.to_le_bytes());
+        let w = World::new(1795811013);
+        w.mem.borrow_mut().put(BASE + 0xD0, &219500544u32.to_le_bytes());
         let mut m = w.meter(false);
         let r = m.poll();
         assert_eq!((r.status.as_str(), r.percent), ("Unsupported game version", None));
-        assert!(r.hint.contains("1794396660") && r.detail.contains("1794396660") && r.detail.contains("26983797"));
-        assert!(r.detail.contains("(2026-11-11 11:31 UTC)"), "{}", r.detail);
+        assert!(r.hint.contains("1795811013") && r.detail.contains("1795811013") && r.detail.contains("27097626"));
+        assert!(r.detail.contains("(2026-11-27 20:23 UTC)"), "{}", r.detail);
         assert_eq!(m.reads, 1); // only the PE header was read
         assert_eq!(m.attached_build(), None);
         let line = crate::text::format_line(&r);
-        assert!(line.contains("Unsupported game version") && line.contains("1794396660"));
+        assert!(line.contains("Unsupported game version") && line.contains("1795811013"));
     }
 
     #[test]
@@ -1433,7 +1433,7 @@ pub(crate) mod tests {
         let after = w.mem.borrow().reads + 5;
         w.mem.borrow_mut().fail_at = Some((after, libc::EFAULT));
         assert_eq!(m.poll().status, "no data");
-        assert_eq!(m.attached_build(), Some("26983797"));
+        assert_eq!(m.attached_build(), Some("27097626"));
     }
 
     #[test]
@@ -1634,11 +1634,11 @@ pub(crate) mod tests {
         head[0x3C..0x40].copy_from_slice(&0x80u32.to_le_bytes());
         head[0x80..0x84].copy_from_slice(b"PE\0\0");
         head[0x84..0x86].copy_from_slice(&0x8664u16.to_le_bytes());
-        head[0x88..0x8C].copy_from_slice(&1795811013u32.to_le_bytes());
+        head[0x88..0x8C].copy_from_slice(&1796236952u32.to_le_bytes());
         head[0x98..0x9A].copy_from_slice(&0x20Bu16.to_le_bytes());
-        head[0xD0..0xD4].copy_from_slice(&219500544u32.to_le_bytes());
-        assert_eq!(pe_identity(&head), Some((1795811013, 219500544)));
-        assert_eq!(pe_identity(&head[..0xD8]), Some((1795811013, 219500544))); // the per-poll span
+        head[0xD0..0xD4].copy_from_slice(&219525120u32.to_le_bytes());
+        assert_eq!(pe_identity(&head), Some((1796236952, 219525120)));
+        assert_eq!(pe_identity(&head[..0xD8]), Some((1796236952, 219525120))); // the per-poll span
         assert_eq!(pe_identity(&head[..0xD7]), None);
         for (at, bytes) in
             [(0, &b"ZM"[..]), (0x80, b"PX"), (0x84, b"\x4c\x01"), (0x98, b"\x0b\x01"), (0x3C, b"\xf0\x03")]

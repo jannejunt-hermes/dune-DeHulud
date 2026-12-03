@@ -16,7 +16,7 @@ and then obeys stdin lines:
 Each other command is answered with "ok". Only this process's own memory is ever written.
 
 The constants below are typed independently of the application tables for the current game version.
-The default and only accepted --build is 26983797; --timestamp and --image-size can synthesize unknown identities.
+The default and only accepted --build is 27097626; --timestamp and --image-size can synthesize unknown identities.
 --damage binds the damage route to that layout; --synthetic-damage selects the standalone test model instead.
 """
 import ctypes
@@ -27,17 +27,17 @@ import struct
 import sys
 
 IMAGES = {   # build: (PE SizeOfImage, PE TimeDateStamp, GWorld slot RVA, class slot RVAs)
-    "26983797": (219500544, 1795811013, 0xC43F668,
-                 {"world": 0xC43F048,
-                  "gi": 0xC40DDA0,
-                  "lp": 0xC41D8D0,
-                  "pc": 0xC42B290,
-                  "char": 0xC0D3668,
-                  "pchar": 0xC0DCB88,
-                  "veh": 0xC1542D8,
-                  "comp": 0xC148178}),
+    "27097626": (219525120, 1796236952, 0xC444728,
+                 {"world": 0xC444108,
+                  "gi": 0xC412E60,
+                  "lp": 0xC422990,
+                  "pc": 0xC430350,
+                  "char": 0xC0D86E8,
+                  "pchar": 0xC0E1C20,
+                  "veh": 0xC1594B0,
+                  "comp": 0xC14D358}),
 }
-BUILD = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "26983797"
+BUILD = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "27097626"
 SIZE_OF_IMAGE, TIMESTAMP, GWORLD, SLOTS = IMAGES[BUILD]
 CLASS, SUPER = 0x10, 0x40          # UObject.ClassPrivate, UStruct.SuperStruct
 WORLD_GI, GI_LP, LP_PC = 0x3C8, 0x38, 0x30          # OwningGameInstance, LocalPlayers (TArray), PlayerController

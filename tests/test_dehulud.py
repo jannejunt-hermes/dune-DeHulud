@@ -22,31 +22,31 @@ COMP, BLOB, THR = "char_comp", "blob", "threshold"
 class Build(GameTest):
     def test_current_build_is_recognised(self):
         self.assertEqual((self.game.build, self.game.timestamp, self.game.size),
-                         ("26983797", 1795811013, 219500544))
+                         ("27097626", 1796236952, 219525120))
         r = self.poll()
         self.assertEqual((r.status, r.percent), ("on foot", 42))
-        self.assertIs(self.meter.game[2], dehulud.BUILDS[(1795811013, 219500544)])
+        self.assertIs(self.meter.game[2], dehulud.BUILDS[(1796236952, 219525120)])
         self.assertEqual(self.meter.reads, 1 + 8 + 21)
 
     def test_builds_table_identity(self):
-        self.assertEqual(list(dehulud.BUILDS), [(1795811013, 219500544)])
-        self.assertEqual([b["build"] for b in dehulud.BUILDS.values()], ["26983797"])
+        self.assertEqual(list(dehulud.BUILDS), [(1796236952, 219525120)])
+        self.assertEqual([b["build"] for b in dehulud.BUILDS.values()], ["27097626"])
 
 
 class UnknownBuild(GameTest):
-    extra = ("--timestamp", "1794396660", "--image-size", "217272320")
+    extra = ("--timestamp", "1795811013", "--image-size", "219500544")
 
     def test_unknown_build_is_unsupported_never_guessed(self):
         r = self.poll()
         self.assertEqual(r.status, "Unsupported game version")
         self.assertIsNone(r.percent)
-        self.assertIn("1794396660", r.hint)
-        self.assertIn("1794396660", r.detail)
-        self.assertIn("26983797", r.detail)
+        self.assertIn("1795811013", r.hint)
+        self.assertIn("1795811013", r.detail)
+        self.assertIn("27097626", r.detail)
         self.assertEqual(self.meter.reads, 1)           # only the PE header was read
         self.assertIsNone(self.meter.game)
         self.assertIn("Unsupported game version", dehulud.format_line(r))
-        self.assertIn("1794396660", dehulud.format_line(r))
+        self.assertIn("1795811013", dehulud.format_line(r))
 
 
 class ImageReplaced(GameTest):
@@ -775,10 +775,10 @@ class Parsing(unittest.TestCase):
         head[0x3C:0x40] = (0x80).to_bytes(4, "little")
         head[0x80:0x84] = b"PE\0\0"
         head[0x84:0x86] = (0x8664).to_bytes(2, "little")
-        head[0x88:0x8C] = (1795811013).to_bytes(4, "little")
+        head[0x88:0x8C] = (1796236952).to_bytes(4, "little")
         head[0x98:0x9A] = (0x20B).to_bytes(2, "little")
-        head[0xD0:0xD4] = (219500544).to_bytes(4, "little")
-        self.assertEqual(dehulud.pe_identity(bytes(head)), (1795811013, 219500544))
+        head[0xD0:0xD4] = (219525120).to_bytes(4, "little")
+        self.assertEqual(dehulud.pe_identity(bytes(head)), (1796236952, 219525120))
         for patch in ((0, b"ZM"), (0x80, b"PX"), (0x84, b"\x4c\x01"), (0x98, b"\x0b\x01"), (0x3C, b"\xf0\x03")):
             bad = bytearray(head)
             bad[patch[0]:patch[0] + len(patch[1])] = patch[1]

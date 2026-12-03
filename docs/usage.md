@@ -79,7 +79,7 @@ DeHulud supports the current game version only; after a game update you need a n
 
 | game build | PE timestamp | SizeOfImage |
 |---|---|---|
-| 26983797 | 1795811013 (2026-11-27 20:23 UTC) | 219500544 |
+| 27097626 | 1796236952 (2026-12-02 18:42 UTC) | 219525120 |
 
 DeHulud identifies the build from the game's own PE header in memory (TimeDateStamp + SizeOfImage) and
 re-checks those two numbers on every poll. That is a quick check of two header fields, not a checksum of

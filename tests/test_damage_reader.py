@@ -11,7 +11,7 @@ import dehulud_combat as dehulud
 
 class DamageBuilds(unittest.TestCase):
     def test_damage_keys_are_supported_and_plain_table_has_no_damage(self):
-        self.assertEqual(list(dehulud.DAMAGE_BUILDS), [(1795811013, 219500544)])
+        self.assertEqual(list(dehulud.DAMAGE_BUILDS), [(1796236952, 219525120)])
         self.assertLessEqual(set(dehulud.DAMAGE_BUILDS), set(dehulud.BUILDS))
         self.assertTrue(all("damage" not in build for build in dehulud.BUILDS.values()))
 
@@ -77,16 +77,16 @@ class WeakTargets(unittest.TestCase):
     def setUp(self):
         self.reader = dehulud.DamageReader()
         self.mem = m = Memory()
-        self.game = dehulud.Attached(0x100000000, dehulud.BUILDS[(1795811013, 219500544)], m)
+        self.game = dehulud.Attached(0x100000000, dehulud.BUILDS[(1796236952, 219525120)], m)
         self.item, self.obj, self.attrs = 0x300000, 0x400000, 0x500000
-        m.put(self.game.base + 0xC2A3FC4, "i", 4)
-        m.put(self.game.base + 0xC2A3FB0, "Q", 0x200000)
+        m.put(self.game.base + 0xC2A9044, "i", 4)
+        m.put(self.game.base + 0xC2A9030, "Q", 0x200000)
         m.put(0x200000, "Q", self.item - 24)
         m.put(self.item, "Q I 4x i 4x", self.obj, 0, 7)
-        m.put(self.game.base + 0xC0D3668, "Q", 0x600000)
+        m.put(self.game.base + 0xC0D86E8, "Q", 0x600000)
         m.put(self.obj + 0x10, "Q", 0x600000)
         m.put(self.obj + 0x1448, "Q", self.attrs)
-        m.put(self.game.base + 0xC0AEE28, "Q", 0x700000)
+        m.put(self.game.base + 0xC0B3940, "Q", 0x700000)
         m.put(self.attrs + 0x10, "Q", 0x700000)
         m.put(self.attrs + 0x98 + 0x18, "Q", 0x800000)
         m.put(0x800000, "f", 80)
@@ -106,7 +106,7 @@ class WeakTargets(unittest.TestCase):
 
     def test_count_bound_stops_before_chunk_read(self):
         self.assertIsNone(self.reader.target(self.game, (4, 7)))
-        self.assertEqual(self.mem.log, [(self.game.base + 0xC2A3FC4, 4)])
+        self.assertEqual(self.mem.log, [(self.game.base + 0xC2A9044, 4)])
 
     def test_float_payload_needs_only_four_byte_alignment(self):
         self.mem.put(self.attrs + 0x98 + 0x18, "Q", 0x800004)
@@ -144,7 +144,7 @@ class TargetRoles(unittest.TestCase):
             r.begin(at, {"damage_dealt"}, 1)
             roles[:] = aim, soft
             observed.clear()
-            return r.dealt(dehulud.Attached(0, dehulud.BUILDS[(1795811013, 219500544)], None))
+            return r.dealt(dehulud.Attached(0, dehulud.BUILDS[(1796236952, 219525120)], None))
         a, b = (1, 1), (2, 1)
         values[a] = (100, 100, 50)
         self.assertEqual(poll(0, a, a), ((), ()))
@@ -174,7 +174,7 @@ class TargetRoles(unittest.TestCase):
             r.begin(index * .25, {"damage_dealt"}, 1)
             roles[:] = (index, 1), (99, 1)
             seen.clear()
-            r.dealt(dehulud.Attached(0, dehulud.BUILDS[(1795811013, 219500544)], None))
+            r.dealt(dehulud.Attached(0, dehulud.BUILDS[(1796236952, 219525120)], None))
         self.assertEqual(seen, [(6, 1), (99, 1), (5, 1), (4, 1), (3, 1), (2, 1)])
 
 
@@ -202,8 +202,8 @@ class ReaderRoutes(unittest.TestCase):
         m.put(0xA30030, "Q", 0xA40000)
         m.put(0xA40388, "Q", self.obj)
         m.put(0xA403F0, "Q", self.obj)
-        m.put(self.game.base + 0xC0DF218, "Q", 0x670000)
-        m.put(self.game.base + 0xC138A98, "Q", 0x680000)
+        m.put(self.game.base + 0xC0E4158, "Q", 0x670000)
+        m.put(self.game.base + 0xC13DB50, "Q", 0x680000)
         m.put(0xA410F0, "Q", 0xA60000)
         m.put(0xA60268, "Q", self.obj)
 
@@ -237,9 +237,9 @@ class ReaderRoutes(unittest.TestCase):
         m.put(g.base, "1024s", b"")
         m.put(g.base, "2s", b"MZ")
         m.put(g.base + 0x3C, "I", 0x80)
-        m.put(g.base + 0x80, "4sH2xI", b"PE\0\0", 0x8664, 1795811013)
+        m.put(g.base + 0x80, "4sH2xI", b"PE\0\0", 0x8664, 1796236952)
         m.put(g.base + 0x98, "H", 0x20B)
-        m.put(g.base + 0xD0, "I", 219500544)
+        m.put(g.base + 0xD0, "I", 219525120)
         class Source:
             def pids(self): return [123456]
             def uid(self, pid): return os.getuid()
