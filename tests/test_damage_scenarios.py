@@ -13,7 +13,7 @@ with open(os.path.join(HERE, "damage_scenarios.json")) as fixture:
 
 
 class DamageScenarios(unittest.TestCase):
-    build = "27097626"
+    build = "27266222"
 
     def run_scenario(self, scenario):
         game = FakeGame("--build", self.build, "--damage")
