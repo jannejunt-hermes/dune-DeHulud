@@ -20,13 +20,13 @@ LAYOUT = {
     "inventory_owner": 0x268,         # UInventoryCoordinator.m_OwnerCharacter
     "aim": 0x1EA8,                    # ADunePlayerCharacter.m_CachedAimTarget
     "soft_lock": 0x1DD0,              # ADunePlayerCharacter.m_SoftLockTarget
-    "gworld": 0xC449B88,              # GWorld
+    "gworld": 0xC44DE88,              # GWorld
     "world_gi": 0x3C8,                # UWorld.OwningGameInstance
-    "attribute_class_slot": 0xC0B8EE0, # UDuneCharacterAttributeSet
-    "controller_class_slot": 0xC0E9580, # ADunePlayerController
-    "inventory_class_slot": 0xC143030, # UInventoryCoordinator
-    "chunks_slot": 0xC2AE4B0,         # GUObjectArray.ObjObjects.Objects
-    "count_slot": 0xC2AE4C4,          # GUObjectArray.ObjObjects.NumElements
+    "attribute_class_slot": 0xC0BD0E0, # UDuneCharacterAttributeSet
+    "controller_class_slot": 0xC0ED7F0, # ADunePlayerController
+    "inventory_class_slot": 0xC147300, # UInventoryCoordinator
+    "chunks_slot": 0xC2B2730,         # GUObjectArray.ObjObjects.Objects
+    "count_slot": 0xC2B2744,          # GUObjectArray.ObjObjects.NumElements
     "shift": 16,                     # FChunkedFixedUObjectArray
     "item_stride": 24,               # FUObjectItem
     "item_object": 0,                # FUObjectItem.Object
@@ -39,7 +39,7 @@ LAYOUT = {
 
 class BoundDamageModel(DamageModel):
     """Share the threat arena's actual controller, character and native classes."""
-    def __init__(self, image_base, objects, external_put, external_read, remap_image, build="27266222"):
+    def __init__(self, image_base, objects, external_put, external_read, remap_image, build="27415414"):
         self.build = build
         self.layout = dict(LAYOUT)
         self.memory = mmap.mmap(-1, self.layout["arena_size"])

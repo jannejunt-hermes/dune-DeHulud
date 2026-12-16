@@ -11,7 +11,7 @@ use common::*;
 use dehulud::help::{launch_option, shell_quote};
 use dehulud::json::Value;
 
-const TS: &str = "1796833182";
+const TS: &str = "1797343679";
 
 /// A fake game started beside the binary (a child of it, not a --launch child), attached.
 fn game(fake_args: &[&str]) -> Run {
@@ -51,7 +51,7 @@ fn current_build_is_recognised_and_read_counts() {
     let mut run = game(&[]);
     let first = run.first_attached();
     assert_eq!(sp(&first), ("on foot".into(), Some(42)));
-    assert_eq!(text(&first, "build"), "27266222");
+    assert_eq!(text(&first, "build"), "27415414");
     assert_eq!(int(&first, "reads"), 1 + 8 + 21); // header + 8 class slots + header start and the walk
     assert!((fraction(&first).unwrap() - 0.425).abs() < 1e-9);
     let next = run.poll();
@@ -73,7 +73,7 @@ fn unknown_build_is_unsupported_never_guessed() {
     assert_eq!(sp(&p).1, None);
     assert!(text(&p, "hint").contains("1700000000"));
     let detail = text(&p, "detail");
-    assert!(detail.contains("1700000000") && detail.contains("27266222") && detail.contains("(2023-11-14 22:13 UTC)"));
+    assert!(detail.contains("1700000000") && detail.contains("27415414") && detail.contains("(2023-11-14 22:13 UTC)"));
     assert_eq!(int(&p, "reads"), 1); // only the PE header was read
     assert!(is_null(&p, "build"));
     let line = text(&p, "line");
@@ -97,10 +97,10 @@ fn previous_version_is_unsupported_in_both_programs() {
     if !readable() {
         return;
     }
-    // Previous version 27097626: its actual TimeDateStamp and SizeOfImage.
+    // Previous version 27266222: its actual TimeDateStamp and SizeOfImage.
     for combat in [false, true] {
         let options = Opts::new(Start::Beside)
-            .fake(&["--timestamp", "1796236952", "--image-size", "219525120"])
+            .fake(&["--timestamp", "1796833182", "--image-size", "219541504"])
             .set("enabled", "worm,damage_taken,damage_dealt");
         let mut run = Run::start(if combat { options.combat() } else { options });
         run.attach(&[]);

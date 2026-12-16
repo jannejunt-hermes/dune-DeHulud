@@ -8,8 +8,8 @@ import dehulud_combat
 
 class PreviousVersion(unittest.TestCase):
     def check_previous(self, module):
-        # Previous version 27097626: its actual TimeDateStamp and SizeOfImage.
-        game = FakeGame("--timestamp", "1796236952", "--image-size", "219525120")
+        # Previous version 27266222: its actual TimeDateStamp and SizeOfImage.
+        game = FakeGame("--timestamp", "1796833182", "--image-size", "219541504")
         self.addCleanup(game.close)
         options = {"damage": module.DamageReader()} if module is dehulud_combat else {}
         meter = module.Meter(source=FakeSource(game), scan_interval=0, **options)
