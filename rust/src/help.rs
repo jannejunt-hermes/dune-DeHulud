@@ -236,7 +236,7 @@ mod tests {
     #[test]
     fn utc_dates() {
         assert_eq!(utc_minute(0), "1970-01-01 00:00");
-        assert_eq!(utc_minute(1797343679), "2026-12-15 14:07");
+        assert_eq!(utc_minute(1797530075), "2026-12-17 17:54");
         assert_eq!(utc_minute(1700000000), "2023-11-14 22:13");
         assert_eq!(utc_minute(951782400), "2000-02-29 00:00");
         assert_eq!(utc_minute(4294967295), "2106-02-07 06:28");

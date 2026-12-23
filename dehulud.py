@@ -40,21 +40,21 @@ MENU_HINT = "right-click"  # window hint: the full message is in the right-click
 
 # Current game version only; replace this entry after a game update.
 # Builds table. Key = (PE TimeDateStamp, SizeOfImage) as read from the game's mapped PE header.
-# Build 27415414: pe_timestamp 1797343679, size_of_image 219557888 (executable 214485568 bytes).
+# Build 27483329: pe_timestamp 1797530075, size_of_image 219643904 (executable 214569024 bytes).
 # Offsets come from static analysis of each build's executable; each is commented with the game member it
 # reads. "rva" values are relative to the image base; the rest are member offsets.
 BUILDS = {
-    (1797343679, 219557888): {
-        "build": "27415414",
-        "gworld": 0xC44DE88,                     # GWorld slot RVA (holds the UWorld*)
-        "cls_world": 0xC44D868,                  # UWorld class slot RVA (holds the UClass*)
-        "cls_game_instance": 0xC41C5A0,          # UGameInstance class slot RVA
-        "cls_local_player": 0xC42C0D0,           # ULocalPlayer class slot RVA
-        "cls_player_controller": 0xC439AA0,      # APlayerController class slot RVA
-        "cls_dune_character": 0xC0E1D68,         # ADuneCharacter class slot RVA
-        "cls_dune_player_character": 0xC0EB208,  # ADunePlayerCharacter class slot RVA
-        "cls_dune_vehicle": 0xC162940,           # ADuneVehicle class slot RVA
-        "cls_threat_component": 0xC156CC8,       # USandwormThreatSourceComponent class slot RVA
+    (1797530075, 219643904): {
+        "build": "27483329",
+        "gworld": 0xC462EE8,                     # GWorld slot RVA (holds the UWorld*)
+        "cls_world": 0xC4628C8,                  # UWorld class slot RVA (holds the UClass*)
+        "cls_game_instance": 0xC4315F0,          # UGameInstance class slot RVA
+        "cls_local_player": 0xC441130,           # ULocalPlayer class slot RVA
+        "cls_player_controller": 0xC44EB00,      # APlayerController class slot RVA
+        "cls_dune_character": 0xC0F6DD8,         # ADuneCharacter class slot RVA
+        "cls_dune_player_character": 0xC100278,  # ADunePlayerCharacter class slot RVA
+        "cls_dune_vehicle": 0xC1779A0,           # ADuneVehicle class slot RVA
+        "cls_threat_component": 0xC16BD38,       # USandwormThreatSourceComponent class slot RVA
         "class_private": 0x10,                   # UObject.ClassPrivate
         "super_struct": 0x40,                    # UStruct.SuperStruct
         "world_game_instance": 0x3C8,            # UWorld.OwningGameInstance

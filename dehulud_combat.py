@@ -59,24 +59,24 @@ TEXT_NO_WORM = "dehulud-combat: text mode shows only the worm meter; drop --no-w
 # Current game version only; replace this entry after a game update.
 # Damage routes by (PE TimeDateStamp, SizeOfImage); absent builds have no damage route.
 DAMAGE_BUILDS = {
-    (1797343679, 219557888): {
+    (1797530075, 219643904): {
         "attribute_set": 0x1448,       # ADuneCharacter.m_DuneCharacterAttributeSet
         "health": 0x98,                # UDuneCharacterAttributeSet.CurrentHealth
         "maximum": 0xC0,               # UDuneCharacterAttributeSet.MaxHealth
         "power": 0x320,                # UDuneCharacterAttributeSet.CurrentPower
         "payload": 0x18,               # FglGameplayAttributeData.CurrentValuePtr
         "current": 0xC,                # FGameplayAttributeData.CurrentValue
-        "cls_attributes": 0xC0BD0E0,   # UDuneCharacterAttributeSet class slot RVA
-        "cls_controller": 0xC0ED7F0,   # ADunePlayerController class slot RVA
+        "cls_attributes": 0xC0D2150,   # UDuneCharacterAttributeSet class slot RVA
+        "cls_controller": 0xC102860,   # ADunePlayerController class slot RVA
         "coordinator": 0x1140,         # ADunePlayerController.m_InventoryCoordinator
         "owner": 0x268,                # UInventoryCoordinator.m_OwnerCharacter
-        "cls_coordinator": 0xC147300,  # UInventoryCoordinator class slot RVA
+        "cls_coordinator": 0xC15C3A0,  # UInventoryCoordinator class slot RVA
         "aim": 0x1EA8,                 # ADunePlayerCharacter.m_CachedAimTarget
         "soft_lock": 0x1DD0,           # ADunePlayerCharacter.m_SoftLockTarget
         "weak_index": 0x0,               # FWeakObjectPtr.ObjectIndex
         "weak_serial": 0x4,              # FWeakObjectPtr.ObjectSerialNumber
-        "chunks": 0xC2B2730,           # GUObjectArray.ObjObjects.Objects
-        "count": 0xC2B2744,            # GUObjectArray.ObjObjects.NumElements
+        "chunks": 0xC2C77B0,           # GUObjectArray.ObjObjects.Objects
+        "count": 0xC2C77C4,            # GUObjectArray.ObjObjects.NumElements
         "shift": 0x10,                   # FChunkedFixedUObjectArray chunk index shift
         "stride": 0x18,                  # FUObjectItem stride
         "item_object": 0x0,              # FUObjectItem.Object
