@@ -303,6 +303,12 @@ class FakeCanvas:
     def create_rectangle(self, *coords, **kw):
         return self._new("rect", coords, kw)
 
+    def coords(self, i, *coords):
+        self.items[i]["coords"] = coords
+
+    def itemconfigure(self, i, **kw):
+        self.items[i].update(kw)
+
     def itemcget(self, i, k):
         return self.items[i].get(k, "")
 
@@ -521,6 +527,28 @@ class TkWindow(unittest.TestCase):
         self.assertEqual(w.enabled, ALL)
         self.click(w, 10, 30, move=(1, 1))
         self.assertEqual(w.pos, (101, 201))
+
+    def test_meter_items_survive_polls_but_not_old_values(self):
+        w, tk = self.window()
+        first = dehulud.Reading("on foot", 42, 0.425)
+        w.show(first)
+        items = tk.canvas.next
+        w.show(first._replace(taken=(12,)))
+        self.assertTrue(w.overlay_state()["mapped"])
+        self.assertEqual(tk.canvas.next, items)
+        w.show(first._replace(fraction=0.418))  # same percent, a different bar width
+        self.assertEqual(tk.canvas.items[w.fill]["coords"], (44, 24, 79, 36))
+        w.show(dehulud.Reading("no data", hint="check"))
+        self.assertEqual(tk.canvas.next, items)
+        self.assertEqual(tk.canvas.items[w.fill]["coords"], (44, 24, 44, 36))
+        self.assertEqual(tk.canvas.itemcget(w.fill, "fill"), "#85969d")
+        self.assertEqual(tk.canvas.itemcget(w.pct, "text"), "-")
+        self.assertEqual(tk.canvas.itemcget(w.hint, "text"), "check")
+        self.click(w, 10, 9)
+        w.show(first)
+        self.assertEqual(tk.canvas.itemcget(w.status, "text"), "on foot")
+        self.click(w, 10, 9)
+        self.assertEqual(tk.canvas.itemcget(w.pct, "text"), "42%")
 
     def test_what_is_drawn(self):
         meter = Meter([dehulud.Reading("on foot", 42, 0.425, taken=(37,), dealt=((120,), (40,))),

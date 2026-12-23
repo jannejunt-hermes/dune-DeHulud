@@ -63,6 +63,23 @@ pub fn shown(r: &Reading) -> (String, String, u32, String, i32) {
     (pct, r.status.clone(), bar_color(frac), hint, fill)
 }
 
+pub(crate) fn meter_changed(old: &Reading, new: &Reading) -> bool {
+    // Damage and help text are separate from the main pixmap.
+    old != new && shown(old) != shown(new)
+}
+
+fn poll_timeout(wait: Duration) -> libc::c_int {
+    // Rounding down would busy-poll for the last fraction of a millisecond.
+    wait.min(Duration::from_secs(1)).as_nanos().div_ceil(1_000_000) as libc::c_int
+}
+
+pub(crate) fn wait_for_x(fd: std::os::fd::RawFd, next: Instant) {
+    let timeout = poll_timeout(next.saturating_duration_since(Instant::now()));
+    let mut pfd = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
+    // SAFETY: one valid pollfd for the duration of the call.
+    unsafe { libc::poll(&mut pfd, 1, timeout) };
+}
+
 /// Whether a RandR version has the monitor list (RandR 1.5).
 pub fn randr_has_monitors(major: u32, minor: u32) -> bool {
     (major, minor) >= (1, 5)
@@ -756,7 +773,7 @@ impl<'m> Window<'m> {
             eprintln!("{}", r.detail);
             self.said = Some(r.detail.clone());
         }
-        let changed = r != self.reading;
+        let changed = meter_changed(&self.reading, &r);
         self.reading = r;
         if changed {
             self.draw_main()?;
@@ -884,10 +901,7 @@ impl<'m> Window<'m> {
                 }
             }
             x(self.c.conn.flush())?;
-            let wait = next.saturating_duration_since(Instant::now()).min(Duration::from_secs(1));
-            let mut pfd = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
-            // SAFETY: one valid pollfd for the duration of the call.
-            unsafe { libc::poll(&mut pfd, 1, wait.as_millis() as libc::c_int) };
+            wait_for_x(fd, next);
         }
     }
 
@@ -926,6 +940,27 @@ impl<'m> Window<'m> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn positive_waits_never_spin() {
+        assert_eq!(poll_timeout(Duration::ZERO), 0);
+        assert_eq!(poll_timeout(Duration::from_nanos(1)), 1);
+        assert_eq!(poll_timeout(Duration::from_micros(249_999)), 250);
+        assert_eq!(poll_timeout(POLL), 250);
+        assert_eq!(poll_timeout(Duration::MAX), 1000);
+    }
+
+    #[test]
+    fn meter_changes_independently_of_the_overlay() {
+        let old = Reading::value("on foot", 42, 0.425);
+        let mut r = old.clone();
+        r.taken = Some(Some(12.0));
+        assert!(!meter_changed(&old, &r));
+        r.fraction = Some(0.418);
+        assert!(meter_changed(&old, &r));
+        assert!(meter_changed(&old, &Reading::new("no data")));
+        assert!(meter_changed(&Reading::new("no data"), &Reading::with("no data", "", "check")));
+    }
 
     #[test]
     fn bar_colours() {

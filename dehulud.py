@@ -635,6 +635,29 @@ def choose_position(x, y, mons, width):
     return mx + mw - width - 24, my + 48
 
 
+def meter_face(r, width):
+    """Bar pixels, colour, percent and hint. The help text and damage have their own updates."""
+    frac = r.fraction if r.percent is not None else None
+    return (int(width * (frac or 0.0)), bar_color(frac),
+            "-" if r.percent is None else "%d%%" % r.percent, r.hint if r.percent is None else "")
+
+
+def update_meter(window, previous, r, y=0):
+    """Keep the canvas items until the layout changes. A failed reading clears the bar as usual."""
+    c = window.canvas
+    if window.status is not None and r.status != previous.status:
+        c.itemconfigure(window.status, text=r.status)
+    if window.fill is not None:
+        x0, y0, x1, y1 = window.BAR
+        face = meter_face(r, x1 - x0)
+        if face != meter_face(previous, x1 - x0):
+            pixels, colour, pct, hint = face
+            c.coords(window.fill, x0, y + y0, x0 + pixels, y + y1)
+            c.itemconfigure(window.fill, fill=colour)
+            c.itemconfigure(window.pct, text=pct)
+            c.itemconfigure(window.hint, text=hint)
+
+
 class Window:
     """180 x 44 always-on-top window: drag to move, right-click for the menu."""
     W, H, BAR = 180, 44, (44, 6, 130, 18)
@@ -721,14 +744,8 @@ class Window:
             save_config(self.path, self.cfg)
 
     def show(self, r):
-        self.reading, c = r, self.canvas
-        x0, y0, x1, y1 = self.BAR
-        frac = r.fraction if r.percent is not None else None
-        c.coords(self.fill, x0, y0, x0 + int((x1 - x0) * (frac or 0.0)), y1)
-        c.itemconfigure(self.fill, fill=bar_color(frac))
-        c.itemconfigure(self.pct, text="-" if r.percent is None else "%d%%" % r.percent)
-        c.itemconfigure(self.hint, text=r.hint if r.percent is None else "")
-        c.itemconfigure(self.status, text=r.status)
+        previous, self.reading = self.reading, r
+        update_meter(self, previous, r)
         if r.detail and r.detail != self.said:
             print(r.detail, file=sys.stderr)
             self.said = r.detail

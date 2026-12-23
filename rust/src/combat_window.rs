@@ -27,11 +27,11 @@ use crate::sections::{
 };
 use crate::window::{
     BAR, BAR_BG, BAR_EDGE, BG, CHECK_W, HINT, Item, MENU_BG, MENU_FG, MENU_HI, PCT, Res, STATUS, hex, menu_layout,
-    randr_has_monitors, shown, wrap, x,
+    meter_changed, randr_has_monitors, shown, wait_for_x, wrap, x,
 };
 use std::os::fd::AsRawFd;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 use x11rb::connection::{Connection, RequestConnection};
 use x11rb::properties::{WmSizeHints, WmSizeHintsSpecification};
 use x11rb::protocol::Event;
@@ -869,7 +869,7 @@ impl<'m> Window<'m> {
         }
         self.view.step(r.taken, r.dealt, on);
         self.update_overlay()?; // numbers age (fade) every poll
-        let changed = r != self.reading;
+        let changed = meter_changed(&self.reading, &r);
         self.reading = r;
         if changed {
             self.draw_main()?;
@@ -1020,10 +1020,7 @@ impl<'m> Window<'m> {
                 }
             }
             x(self.c.conn.flush())?;
-            let wait = next.saturating_duration_since(Instant::now()).min(Duration::from_secs(1));
-            let mut pfd = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
-            // SAFETY: one valid pollfd for the duration of the call.
-            unsafe { libc::poll(&mut pfd, 1, wait.as_millis() as libc::c_int) };
+            wait_for_x(fd, next);
         }
     }
 

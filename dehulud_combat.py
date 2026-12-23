@@ -924,30 +924,29 @@ class Window:
         small, bold, big = ("TkDefaultFont", 8), ("TkDefaultFont", 8, "bold"), ("TkDefaultFont", 11, "bold")
         c.delete("all")
         self.pct = self.status = self.fill = self.hint = None
+        self.worm_y = 0
         for x, text, colour in header_cells(en):
             c.create_text(x, 9, anchor="w", text=text, fill=colour, font=small)
         sections, _ = layout(en)
         for name, y in sections:
             if name == "worm":
+                self.worm_y = y
                 x0, y0, x1, y1 = self.BAR
-                frac = r.fraction if r.percent is not None else None
+                pixels, colour, pct, hint = dehulud.meter_face(r, x1 - x0)
                 c.create_text(6, y + 12, anchor="w", text="WORM", fill=LABEL, font=bold)
                 c.create_rectangle(x0, y + y0, x1, y + y1, outline="#4a4d50", fill="#2a2c2e")
-                self.fill = c.create_rectangle(x0, y + y0, x0 + int((x1 - x0) * (frac or 0.0)), y + y1, width=0,
-                                               fill=bar_color(frac))
-                self.hint = c.create_text((x0 + x1) // 2, y + 12, text=r.hint if r.percent is None else "",
-                                          fill="#b8c0c4", font=("TkDefaultFont", 7))
-                self.pct = c.create_text(self.W - 6, y + 12, anchor="e", fill="#f0f0f0", font=big,
-                                         text="-" if r.percent is None else "%d%%" % r.percent)
+                self.fill = c.create_rectangle(x0, y + y0, x0 + pixels, y + y1, width=0, fill=colour)
+                self.hint = c.create_text((x0 + x1) // 2, y + 12, text=hint, fill="#b8c0c4", font=("TkDefaultFont", 7))
+                self.pct = c.create_text(self.W - 6, y + 12, anchor="e", fill="#f0f0f0", font=big, text=pct)
             elif name == "status":
                 self.status = c.create_text(6, y + 8, anchor="w", text=r.status, fill="#aab4b8", font=small)
 
     def show(self, r):
-        self.reading = r
+        previous, self.reading = self.reading, r
         self.view.step(r, self.enabled)
         if self.overlay is not None:
             self.overlay.update(self.view)   # numbers age (fade) every poll
-        self.draw()
+        dehulud.update_meter(self, previous, r, self.worm_y)
         if r.detail and r.detail != self.said:
             print(r.detail, file=sys.stderr)
             self.said = r.detail
