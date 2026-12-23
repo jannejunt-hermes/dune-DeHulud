@@ -26,6 +26,8 @@ pub mod combat_app;
 pub mod combat_config;
 pub mod combat_window;
 pub mod config;
+#[cfg(any(test, feature = "test-source"))]
+mod current_game;
 pub mod damage;
 pub mod display;
 pub mod font;

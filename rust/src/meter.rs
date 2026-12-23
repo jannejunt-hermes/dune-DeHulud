@@ -757,14 +757,15 @@ pub(crate) mod tests {
     //! The route against an in-memory fake of the game's object graph (the same layout as the fake game
     //! process used by the integration tests), so each rule is checked without any other process.
     use super::*;
+    use crate::current_game as now;
     use crate::sections::{Feature, Features};
     use std::cell::RefCell;
     use std::collections::HashMap;
     use std::io;
     use std::rc::Rc;
 
-    pub const TS: u32 = 1797530075;
-    pub const SIZE: u32 = 219643904;
+    pub const TS: u32 = now::TIMESTAMP;
+    pub const SIZE: u32 = now::SIZE_OF_IMAGE;
     const BASE: u64 = 0x1_4000_0000;
     const HEAP: u64 = 0x2_0000_0000;
     const NAMES: [&str; 27] = [
@@ -904,14 +905,14 @@ pub(crate) mod tests {
             // class slot RVAs typed in again here (UWorld, UGameInstance, ULocalPlayer, APlayerController,
             // ADuneCharacter, ADunePlayerCharacter, ADuneVehicle, USandwormThreatSourceComponent)
             for (rva, cls) in [
-                (0xC4628C8, "c_world"),
-                (0xC4315F0, "c_gi"),
-                (0xC441130, "c_lp"),
-                (0xC44EB00, "c_pc"),
-                (0xC0F6DD8, "c_char"),
-                (0xC100278, "c_pchar"),
-                (0xC1779A0, "c_veh"),
-                (0xC16BD38, "c_comp"),
+                (now::CLS_WORLD, "c_world"),
+                (now::CLS_GAME_INSTANCE, "c_gi"),
+                (now::CLS_LOCAL_PLAYER, "c_lp"),
+                (now::CLS_PLAYER_CONTROLLER, "c_pc"),
+                (now::CLS_CHARACTER, "c_char"),
+                (now::CLS_PLAYER_CHARACTER, "c_pchar"),
+                (now::CLS_VEHICLE, "c_veh"),
+                (now::CLS_THREAT, "c_comp"),
             ] {
                 p(&mut m, BASE + rva, obj[cls]);
             }
@@ -960,7 +961,7 @@ pub(crate) mod tests {
             ] {
                 p(&mut m, obj[o] + 0x10, obj[cls]);
             }
-            p(&mut m, BASE + 0xC462EE8, obj["world"]);
+            p(&mut m, BASE + now::GWORLD, obj["world"]);
             p(&mut m, obj["world"] + 0x3C8, obj["gi"]);
             p(&mut m, obj["gi"] + 0x38, obj["lp_array"]);
             m.put(obj["gi"] + 0x40, &1i32.to_le_bytes());
@@ -1038,9 +1039,9 @@ pub(crate) mod tests {
     #[test]
     fn builds_table_identity() {
         let keys: Vec<(u32, u32)> = BUILDS.iter().map(|b| (b.pe_timestamp, b.size_of_image)).collect();
-        assert_eq!(keys, vec![(1797530075, 219643904)]);
+        assert_eq!(keys, vec![now::IDENTITY]);
         let names: Vec<&str> = BUILDS.iter().map(|b| b.build).collect();
-        assert_eq!(names, vec!["27483329"]);
+        assert_eq!(names, vec![now::BUILD]);
     }
 
     #[test]
@@ -1049,7 +1050,7 @@ pub(crate) mod tests {
         let r = m.poll();
         assert_eq!((r.status.as_str(), r.percent), ("on foot", Some(42)));
         assert!((r.fraction.unwrap() - 0.425).abs() < 1e-9);
-        assert_eq!(m.attached_build(), Some("27483329"));
+        assert_eq!(m.attached_build(), Some(now::BUILD));
         assert_eq!(m.reads, 1 + 8 + 21); // header + 8 class slots + header start and the walk
         assert_eq!(m.poll().percent, Some(42));
         assert_eq!(m.reads, 21);
@@ -1376,7 +1377,7 @@ pub(crate) mod tests {
         let mut m = w.meter(false);
         let r = m.poll();
         assert_eq!((r.status.as_str(), r.percent), ("Unsupported game version", None));
-        assert!(r.hint.contains("1795811013") && r.detail.contains("1795811013") && r.detail.contains("27483329"));
+        assert!(r.hint.contains("1795811013") && r.detail.contains("1795811013") && r.detail.contains(now::BUILD));
         assert!(r.detail.contains("(2026-11-27 20:23 UTC)"), "{}", r.detail);
         assert_eq!(m.reads, 1); // only the PE header was read
         assert_eq!(m.attached_build(), None);
@@ -1433,7 +1434,7 @@ pub(crate) mod tests {
         let after = w.mem.borrow().reads + 5;
         w.mem.borrow_mut().fail_at = Some((after, libc::EFAULT));
         assert_eq!(m.poll().status, "no data");
-        assert_eq!(m.attached_build(), Some("27483329"));
+        assert_eq!(m.attached_build(), Some(now::BUILD));
     }
 
     #[test]
@@ -1634,11 +1635,11 @@ pub(crate) mod tests {
         head[0x3C..0x40].copy_from_slice(&0x80u32.to_le_bytes());
         head[0x80..0x84].copy_from_slice(b"PE\0\0");
         head[0x84..0x86].copy_from_slice(&0x8664u16.to_le_bytes());
-        head[0x88..0x8C].copy_from_slice(&1797530075u32.to_le_bytes());
+        head[0x88..0x8C].copy_from_slice(&now::TIMESTAMP.to_le_bytes());
         head[0x98..0x9A].copy_from_slice(&0x20Bu16.to_le_bytes());
-        head[0xD0..0xD4].copy_from_slice(&219643904u32.to_le_bytes());
-        assert_eq!(pe_identity(&head), Some((1797530075, 219643904)));
-        assert_eq!(pe_identity(&head[..0xD8]), Some((1797530075, 219643904))); // the per-poll span
+        head[0xD0..0xD4].copy_from_slice(&now::SIZE_OF_IMAGE.to_le_bytes());
+        assert_eq!(pe_identity(&head), Some(now::IDENTITY));
+        assert_eq!(pe_identity(&head[..0xD8]), Some(now::IDENTITY)); // the per-poll span
         assert_eq!(pe_identity(&head[..0xD7]), None);
         for (at, bytes) in
             [(0, &b"ZM"[..]), (0x80, b"PX"), (0x84, b"\x4c\x01"), (0x98, b"\x0b\x01"), (0x3C, b"\xf0\x03")]

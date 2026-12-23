@@ -408,6 +408,7 @@ impl Damage for DamageReader {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::current_game as now;
     use crate::procfs::Memory;
     use std::time::Duration;
 
@@ -519,16 +520,16 @@ mod tests {
     fn fixture() -> Bytes {
         let mut m = Bytes::default();
         let base = 0x100000000;
-        m.i(base + 0xC2C77C4, 4);
-        m.q(base + 0xC2C77B0, 0x200000);
+        m.i(base + now::COUNT, 4);
+        m.q(base + now::CHUNKS, 0x200000);
         m.q(0x200000, 0x300000 - 24);
         m.put(0x300000, &[0; 24]);
         m.q(0x300000, 0x400000);
         m.i(0x300010, 7);
-        m.q(base + 0xC0F6DD8, 0x600000);
+        m.q(base + now::CLS_CHARACTER, 0x600000);
         m.q(0x400010, 0x600000);
         m.q(0x401448, 0x500000);
-        m.q(base + 0xC0D2150, 0x700000);
+        m.q(base + now::CLS_ATTRIBUTES, 0x700000);
         m.q(0x500010, 0x700000);
         m.q(0x5000B0, 0x800000);
         m.f(0x800000, 80.0);
@@ -538,7 +539,7 @@ mod tests {
     }
 
     fn sample(m: &mut Bytes, key: Key) -> Result<Sample, ()> {
-        let build = crate::meter::find_build((1797530075, 219643904)).unwrap();
+        let build = crate::meter::find_build(now::IDENTITY).unwrap();
         target(&mut Attached { mem: m, base: 0x100000000, build }, key)
     }
 
@@ -561,7 +562,7 @@ mod tests {
     fn weak_bound_and_class_depth() {
         let mut m = fixture();
         assert_eq!(sample(&mut m, (4, 7)), Err(()));
-        assert_eq!(m.log, [(0x10C2C77C4, 4)]);
+        assert_eq!(m.log, [(0x100000000 + now::COUNT, 4)]);
         for depth in [4, 5] {
             let mut cls = 0x600000;
             for i in 0..depth {
@@ -585,7 +586,7 @@ mod tests {
     fn own_fixture() -> Bytes {
         let mut m = fixture();
         let base = 0x100000000;
-        let build = crate::meter::find_build((1797530075, 219643904)).unwrap();
+        let build = crate::meter::find_build(now::IDENTITY).unwrap();
         for (slot, cls) in [
             (build.cls_world, 0x610000),
             (build.cls_game_instance, 0x620000),
@@ -618,8 +619,8 @@ mod tests {
         m.q(0xA30030, 0xA40000);
         m.q(0xA40388, 0x400000);
         m.q(0xA403F0, 0x400000);
-        m.q(base + 0xC102860, 0x670000);
-        m.q(base + 0xC15C3A0, 0x680000);
+        m.q(base + now::CLS_DUNE_CONTROLLER, 0x670000);
+        m.q(base + now::CLS_COORDINATOR, 0x680000);
         m.q(0xA41140, 0xA60000);
         m.q(0xA60268, 0x400000);
         m
@@ -629,7 +630,7 @@ mod tests {
     fn own_route_vehicle_world_image_and_old_build() {
         let mut m = own_fixture();
         let base = 0x100000000;
-        let build = crate::meter::find_build((1797530075, 219643904)).unwrap();
+        let build = crate::meter::find_build(now::IDENTITY).unwrap();
         let start = Instant::now();
         let mut r = DamageReader::default();
         let poll = |r: &mut DamageReader, m: &mut Bytes| r.taken(&mut Attached { mem: m, base, build });
@@ -699,9 +700,9 @@ mod tests {
         bytes.i(base + 0x3C, 0x80);
         bytes.put(base + 0x80, b"PE\0\0");
         bytes.put(base + 0x84, &0x8664u16.to_le_bytes());
-        bytes.i(base + 0x88, 1797530075);
+        bytes.i(base + 0x88, now::TIMESTAMP as i32);
         bytes.put(base + 0x98, &0x20Bu16.to_le_bytes());
-        bytes.i(base + 0xD0, 219643904);
+        bytes.i(base + 0xD0, now::SIZE_OF_IMAGE as i32);
         let memory = Rc::new(RefCell::new(bytes));
         let factory = memory.clone();
         let start = Instant::now();
@@ -719,7 +720,7 @@ mod tests {
         clock.set(start + Duration::from_millis(850));
         memory.borrow_mut().f(0x800000, 50.0);
         assert_eq!(meter.poll_enabled(on).taken, Some(Some(10.0)));
-        let gworld = crate::meter::find_build((1797530075, 219643904)).unwrap().gworld;
+        let gworld = crate::meter::find_build(now::IDENTITY).unwrap().gworld;
         assert_eq!(memory.borrow().log.iter().filter(|e| **e == (base + gworld, 8)).count(), 3);
     }
 }

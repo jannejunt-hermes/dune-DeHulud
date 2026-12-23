@@ -4,6 +4,7 @@ import os
 import unittest
 
 from damage_model import LoggedReader
+import current_game
 from support import FakeGame, FakeSource, HERE
 import dehulud_combat as dehulud
 
@@ -13,7 +14,7 @@ with open(os.path.join(HERE, "damage_scenarios.json")) as fixture:
 
 
 class DamageScenarios(unittest.TestCase):
-    build = "27483329"
+    build = current_game.BUILD
 
     def run_scenario(self, scenario):
         game = FakeGame("--build", self.build, "--damage")

@@ -2,6 +2,7 @@
 import struct
 import unittest
 
+import current_game
 from damage_model import LoggedReader
 from support import FakeGame, FakeSource
 import dehulud_combat as dehulud
@@ -9,7 +10,7 @@ import dehulud_combat as dehulud
 
 class BoundRouteTests(unittest.TestCase):
     def setUp(self):
-        self.game = FakeGame("--build", "27483329", "--damage")
+        self.game = FakeGame("--build", current_game.BUILD, "--damage")
         self.addCleanup(self.game.close)
         self.reader = LoggedReader(dehulud.Reader(self.game.pid))
 
@@ -30,44 +31,44 @@ class BoundRouteTests(unittest.TestCase):
         return False
 
     def controller(self):
-        world = self.pointer(self.game.base + 0xC462EE8)
-        self.assertEqual(self.pointer(world + 0x10),self.pointer(self.game.base + 0xC4628C8))
+        world = self.pointer(self.game.base + current_game.GWORLD)
+        self.assertEqual(self.pointer(world + 0x10),self.pointer(self.game.base + current_game.CLS_WORLD))
         gi = self.pointer(world + 0x3C8)
-        self.assertTrue(self.class_is(gi,self.pointer(self.game.base + 0xC4315F0)))
+        self.assertTrue(self.class_is(gi,self.pointer(self.game.base + current_game.CLS_GAME_INSTANCE)))
         self.assertGreater(self.value(gi + 0x38 + 8,"i"),0)
         lp = self.pointer(self.pointer(gi + 0x38))
-        self.assertTrue(self.class_is(lp,self.pointer(self.game.base + 0xC441130)))
+        self.assertTrue(self.class_is(lp,self.pointer(self.game.base + current_game.CLS_LOCAL_PLAYER)))
         pc = self.pointer(lp + 0x30)
-        self.assertTrue(self.class_is(pc,self.pointer(self.game.base + 0xC44EB00)))
+        self.assertTrue(self.class_is(pc,self.pointer(self.game.base + current_game.CLS_PLAYER_CONTROLLER)))
         return pc
 
     def own(self):
         pc = self.controller()
         pawn = self.pointer(pc + 0x388)
-        if self.class_is(pawn,self.pointer(self.game.base + 0xC1779A0)):
-            self.assertTrue(self.class_is(pc,self.pointer(self.game.base + 0xC102860)))
+        if self.class_is(pawn,self.pointer(self.game.base + current_game.CLS_VEHICLE)):
+            self.assertTrue(self.class_is(pc,self.pointer(self.game.base + current_game.CLS_DUNE_CONTROLLER)))
             inventory = self.pointer(pc + 0x1140)
-            self.assertTrue(self.class_is(inventory,self.pointer(self.game.base + 0xC15C3A0)))
+            self.assertTrue(self.class_is(inventory,self.pointer(self.game.base + current_game.CLS_COORDINATOR)))
             pawn = self.pointer(inventory + 0x268)
         else:
             self.assertEqual(pawn,self.pointer(pc + 0x3F0))
-        self.assertTrue(self.class_is(pawn,self.pointer(self.game.base + 0xC0F6DD8)))
-        self.assertTrue(self.class_is(pawn,self.pointer(self.game.base + 0xC100278)))
+        self.assertTrue(self.class_is(pawn,self.pointer(self.game.base + current_game.CLS_CHARACTER)))
+        self.assertTrue(self.class_is(pawn,self.pointer(self.game.base + current_game.CLS_PLAYER_CHARACTER)))
         return pawn
 
     def vitals(self, character):
         attrs = self.pointer(character + 0x1448)
-        self.assertEqual(self.pointer(attrs + 0x10),self.pointer(self.game.base + 0xC0D2150))
+        self.assertEqual(self.pointer(attrs + 0x10),self.pointer(self.game.base + current_game.CLS_ATTRIBUTES))
         return (self.value(self.pointer(attrs + 0x98 + 0x18),"f"),
                 self.value(attrs + 0xC0 + 0xC,"f"),self.value(attrs + 0x320 + 0xC,"f"))
 
     def target(self):
         own = self.own()
         index,serial = struct.unpack("<ii",self.reader.read(own + 0x1EA8,8))
-        count = self.value(self.game.base + 0xC2C77C4,"i")
+        count = self.value(self.game.base + current_game.COUNT,"i")
         if not 0 <= index < count or not serial:
             return None
-        chunks = self.pointer(self.game.base + 0xC2C77B0)
+        chunks = self.pointer(self.game.base + current_game.CHUNKS)
         chunk = self.pointer(chunks + (index >> 16) * 8)
         if not chunk:
             return None
@@ -76,7 +77,7 @@ class BoundRouteTests(unittest.TestCase):
         address,flags,actual_serial = struct.unpack_from("<QI4xi",before)
         if not address or flags & 0x30200000 or actual_serial != serial:
             return None
-        if not self.class_is(address,self.pointer(self.game.base + 0xC0F6DD8)):
+        if not self.class_is(address,self.pointer(self.game.base + current_game.CLS_CHARACTER)):
             return None
         result = self.vitals(address)
         return result if self.reader.read(item,24) == before else None
@@ -85,7 +86,7 @@ class BoundRouteTests(unittest.TestCase):
         return self.game.damage_frame(frame,self.reader)
 
     def test_routes_mutation_and_real_chunk_boundary(self):
-        self.assertEqual(self.game.damage["bound_build"],"27483329")
+        self.assertEqual(self.game.damage["bound_build"],current_game.BUILD)
         self.assertEqual(self.vitals(self.own()),(100,100,50))
         self.assertEqual(self.target(),(100,100,50))
         self.frame(vitals={"own":{"health":80,"maximum":120},"enemy2":{"health":35,"shield":9}},
@@ -115,16 +116,16 @@ class BoundRouteTests(unittest.TestCase):
             self.assertEqual(self.target(),(100,100,50) if depth == 4 else None)
 
     def test_real_identity_changes_failure_ranges_and_feature_reads(self):
-        old_world = self.pointer(self.game.base + 0xC462EE8)
+        old_world = self.pointer(self.game.base + current_game.GWORLD)
         self.frame(world=2,vitals={"own":{"health":80}})
-        self.assertNotEqual(self.pointer(self.game.base + 0xC462EE8),old_world)
+        self.assertNotEqual(self.pointer(self.game.base + current_game.GWORLD),old_world)
         self.assertEqual(self.vitals(self.own()),(80,100,50))
         old_base = self.game.base
         old_ident = self.reader.read(old_base,0x400)
         self.frame(image=2)
         self.assertNotEqual(self.game.base,old_base)
         self.assertNotEqual(self.reader.read(old_base,0x400),old_ident)
-        self.assertEqual(dehulud.pe_identity(self.reader.read(self.game.base,0x400)),(1797530075,219643904))
+        self.assertEqual(dehulud.pe_identity(self.reader.read(self.game.base,0x400)),current_game.IDENTITY)
         self.assertEqual(self.vitals(self.own()),(80,100,50))
         self.frame(fail_reads=[["own","health"]])
         with self.assertRaises(OSError):

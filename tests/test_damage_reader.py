@@ -5,13 +5,14 @@ import os
 import struct
 import unittest
 
+import current_game
 import support  # noqa: F401  (the repository on sys.path)
 import dehulud_combat as dehulud
 
 
 class DamageBuilds(unittest.TestCase):
     def test_damage_keys_are_supported_and_plain_table_has_no_damage(self):
-        self.assertEqual(list(dehulud.DAMAGE_BUILDS), [(1797530075, 219643904)])
+        self.assertEqual(list(dehulud.DAMAGE_BUILDS), [current_game.IDENTITY])
         self.assertLessEqual(set(dehulud.DAMAGE_BUILDS), set(dehulud.BUILDS))
         self.assertTrue(all("damage" not in build for build in dehulud.BUILDS.values()))
 
@@ -77,16 +78,16 @@ class WeakTargets(unittest.TestCase):
     def setUp(self):
         self.reader = dehulud.DamageReader()
         self.mem = m = Memory()
-        self.game = dehulud.Attached(0x100000000, dehulud.BUILDS[(1797530075, 219643904)], m)
+        self.game = dehulud.Attached(0x100000000, dehulud.BUILDS[current_game.IDENTITY], m)
         self.item, self.obj, self.attrs = 0x300000, 0x400000, 0x500000
-        m.put(self.game.base + 0xC2C77C4, "i", 4)
-        m.put(self.game.base + 0xC2C77B0, "Q", 0x200000)
+        m.put(self.game.base + current_game.COUNT, "i", 4)
+        m.put(self.game.base + current_game.CHUNKS, "Q", 0x200000)
         m.put(0x200000, "Q", self.item - 24)
         m.put(self.item, "Q I 4x i 4x", self.obj, 0, 7)
-        m.put(self.game.base + 0xC0F6DD8, "Q", 0x600000)
+        m.put(self.game.base + current_game.CLS_CHARACTER, "Q", 0x600000)
         m.put(self.obj + 0x10, "Q", 0x600000)
         m.put(self.obj + 0x1448, "Q", self.attrs)
-        m.put(self.game.base + 0xC0D2150, "Q", 0x700000)
+        m.put(self.game.base + current_game.CLS_ATTRIBUTES, "Q", 0x700000)
         m.put(self.attrs + 0x10, "Q", 0x700000)
         m.put(self.attrs + 0x98 + 0x18, "Q", 0x800000)
         m.put(0x800000, "f", 80)
@@ -106,7 +107,7 @@ class WeakTargets(unittest.TestCase):
 
     def test_count_bound_stops_before_chunk_read(self):
         self.assertIsNone(self.reader.target(self.game, (4, 7)))
-        self.assertEqual(self.mem.log, [(self.game.base + 0xC2C77C4, 4)])
+        self.assertEqual(self.mem.log, [(self.game.base + current_game.COUNT, 4)])
 
     def test_float_payload_needs_only_four_byte_alignment(self):
         self.mem.put(self.attrs + 0x98 + 0x18, "Q", 0x800004)
@@ -144,7 +145,7 @@ class TargetRoles(unittest.TestCase):
             r.begin(at, {"damage_dealt"}, 1)
             roles[:] = aim, soft
             observed.clear()
-            return r.dealt(dehulud.Attached(0, dehulud.BUILDS[(1797530075, 219643904)], None))
+            return r.dealt(dehulud.Attached(0, dehulud.BUILDS[current_game.IDENTITY], None))
         a, b = (1, 1), (2, 1)
         values[a] = (100, 100, 50)
         self.assertEqual(poll(0, a, a), ((), ()))
@@ -174,7 +175,7 @@ class TargetRoles(unittest.TestCase):
             r.begin(index * .25, {"damage_dealt"}, 1)
             roles[:] = (index, 1), (99, 1)
             seen.clear()
-            r.dealt(dehulud.Attached(0, dehulud.BUILDS[(1797530075, 219643904)], None))
+            r.dealt(dehulud.Attached(0, dehulud.BUILDS[current_game.IDENTITY], None))
         self.assertEqual(seen, [(6, 1), (99, 1), (5, 1), (4, 1), (3, 1), (2, 1)])
 
 
@@ -202,8 +203,8 @@ class ReaderRoutes(unittest.TestCase):
         m.put(0xA30030, "Q", 0xA40000)
         m.put(0xA40388, "Q", self.obj)
         m.put(0xA403F0, "Q", self.obj)
-        m.put(self.game.base + 0xC102860, "Q", 0x670000)
-        m.put(self.game.base + 0xC15C3A0, "Q", 0x680000)
+        m.put(self.game.base + current_game.CLS_DUNE_CONTROLLER, "Q", 0x670000)
+        m.put(self.game.base + current_game.CLS_COORDINATOR, "Q", 0x680000)
         m.put(0xA41140, "Q", 0xA60000)
         m.put(0xA60268, "Q", self.obj)
 
@@ -237,9 +238,9 @@ class ReaderRoutes(unittest.TestCase):
         m.put(g.base, "1024s", b"")
         m.put(g.base, "2s", b"MZ")
         m.put(g.base + 0x3C, "I", 0x80)
-        m.put(g.base + 0x80, "4sH2xI", b"PE\0\0", 0x8664, 1797530075)
+        m.put(g.base + 0x80, "4sH2xI", b"PE\0\0", 0x8664, current_game.TIMESTAMP)
         m.put(g.base + 0x98, "H", 0x20B)
-        m.put(g.base + 0xD0, "I", 219643904)
+        m.put(g.base + 0xD0, "I", current_game.SIZE_OF_IMAGE)
         class Source:
             def pids(self): return [123456]
             def uid(self, pid): return os.getuid()

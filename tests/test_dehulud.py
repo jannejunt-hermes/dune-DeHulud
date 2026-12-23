@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import current_game
 from support import ROOT, FakeGame, FakeSource, GameTest, dehulud
 
 SOURCE_FILE = os.path.join(ROOT, "dehulud.py")
@@ -22,15 +23,15 @@ COMP, BLOB, THR = "char_comp", "blob", "threshold"
 class Build(GameTest):
     def test_current_build_is_recognised(self):
         self.assertEqual((self.game.build, self.game.timestamp, self.game.size),
-                         ("27483329", 1797530075, 219643904))
+                         (current_game.BUILD, current_game.TIMESTAMP, current_game.SIZE_OF_IMAGE))
         r = self.poll()
         self.assertEqual((r.status, r.percent), ("on foot", 42))
-        self.assertIs(self.meter.game[2], dehulud.BUILDS[(1797530075, 219643904)])
+        self.assertIs(self.meter.game[2], dehulud.BUILDS[current_game.IDENTITY])
         self.assertEqual(self.meter.reads, 1 + 8 + 21)
 
     def test_builds_table_identity(self):
-        self.assertEqual(list(dehulud.BUILDS), [(1797530075, 219643904)])
-        self.assertEqual([b["build"] for b in dehulud.BUILDS.values()], ["27483329"])
+        self.assertEqual(list(dehulud.BUILDS), [current_game.IDENTITY])
+        self.assertEqual([b["build"] for b in dehulud.BUILDS.values()], [current_game.BUILD])
 
 
 class UnknownBuild(GameTest):
@@ -42,7 +43,7 @@ class UnknownBuild(GameTest):
         self.assertIsNone(r.percent)
         self.assertIn("1795811013", r.hint)
         self.assertIn("1795811013", r.detail)
-        self.assertIn("27483329", r.detail)
+        self.assertIn(current_game.BUILD, r.detail)
         self.assertEqual(self.meter.reads, 1)           # only the PE header was read
         self.assertIsNone(self.meter.game)
         self.assertIn("Unsupported game version", dehulud.format_line(r))
@@ -775,10 +776,10 @@ class Parsing(unittest.TestCase):
         head[0x3C:0x40] = (0x80).to_bytes(4, "little")
         head[0x80:0x84] = b"PE\0\0"
         head[0x84:0x86] = (0x8664).to_bytes(2, "little")
-        head[0x88:0x8C] = (1797530075).to_bytes(4, "little")
+        head[0x88:0x8C] = (current_game.TIMESTAMP).to_bytes(4, "little")
         head[0x98:0x9A] = (0x20B).to_bytes(2, "little")
-        head[0xD0:0xD4] = (219643904).to_bytes(4, "little")
-        self.assertEqual(dehulud.pe_identity(bytes(head)), (1797530075, 219643904))
+        head[0xD0:0xD4] = (current_game.SIZE_OF_IMAGE).to_bytes(4, "little")
+        self.assertEqual(dehulud.pe_identity(bytes(head)), current_game.IDENTITY)
         for patch in ((0, b"ZM"), (0x80, b"PX"), (0x84, b"\x4c\x01"), (0x98, b"\x0b\x01"), (0x3C, b"\xf0\x03")):
             bad = bytearray(head)
             bad[patch[0]:patch[0] + len(patch[1])] = patch[1]

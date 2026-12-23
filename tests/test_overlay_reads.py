@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import current_game
 from damage_model import LoggedReader
 from support import FakeGame, FakeSource
 from test_combat_window import FakeTk, Ev
@@ -13,7 +14,7 @@ import dehulud_combat as m
 
 class OverlayReadLog(unittest.TestCase):
     def test_no_shape_window_reads_only_worm_and_saves_switches(self):
-        game = FakeGame("--build", "27483329", "--damage")
+        game = FakeGame("--build", current_game.BUILD, "--damage")
         self.addCleanup(game.close)
         reader = LoggedReader(m.Reader(game.pid))
 
@@ -60,7 +61,7 @@ class OverlayReadLog(unittest.TestCase):
                 self.assertTrue(m.load_config(cfg)["damage_dealt"])
 
     def test_available_overlay_keeps_both_damage_routes(self):
-        game = FakeGame("--build", "27483329", "--damage")
+        game = FakeGame("--build", current_game.BUILD, "--damage")
         self.addCleanup(game.close)
         reader = LoggedReader(m.Reader(game.pid))
 

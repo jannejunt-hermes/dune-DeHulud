@@ -6,12 +6,12 @@
 #![cfg(feature = "test-source")]
 
 mod common;
+#[path = "../src/current_game.rs"]
+mod now;
 
 use common::*;
 use dehulud::help::{launch_option, shell_quote};
 use dehulud::json::Value;
-
-const TS: &str = "1797530075";
 
 /// A fake game started beside the binary (a child of it, not a --launch child), attached.
 fn game(fake_args: &[&str]) -> Run {
@@ -51,7 +51,7 @@ fn current_build_is_recognised_and_read_counts() {
     let mut run = game(&[]);
     let first = run.first_attached();
     assert_eq!(sp(&first), ("on foot".into(), Some(42)));
-    assert_eq!(text(&first, "build"), "27483329");
+    assert_eq!(text(&first, "build"), now::BUILD);
     assert_eq!(int(&first, "reads"), 1 + 8 + 21); // header + 8 class slots + header start and the walk
     assert!((fraction(&first).unwrap() - 0.425).abs() < 1e-9);
     let next = run.poll();
@@ -73,7 +73,7 @@ fn unknown_build_is_unsupported_never_guessed() {
     assert_eq!(sp(&p).1, None);
     assert!(text(&p, "hint").contains("1700000000"));
     let detail = text(&p, "detail");
-    assert!(detail.contains("1700000000") && detail.contains("27483329") && detail.contains("(2023-11-14 22:13 UTC)"));
+    assert!(detail.contains("1700000000") && detail.contains(now::BUILD) && detail.contains("(2023-11-14 22:13 UTC)"));
     assert_eq!(int(&p, "reads"), 1); // only the PE header was read
     assert!(is_null(&p, "build"));
     let line = text(&p, "line");
@@ -140,7 +140,7 @@ fn exec_into_the_same_build_keeps_reading() {
     }
     let mut run = game(&["--fixed"]);
     on_foot_42(&run);
-    run.fake().exec_image(TS.parse().unwrap());
+    run.fake().exec_image(now::TIMESTAMP);
     run.cmd("f char_comp 0x334 61");
     assert_eq!(sp(&run.poll()), ("on foot".into(), Some(61)));
     assert_eq!(int(&run.poll(), "reads"), 21); // the walk's 20 reads + the PE header start
